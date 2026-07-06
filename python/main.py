@@ -134,3 +134,21 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+    import os
+
+# Hna Python kay-check wash khddam f sserver d Vercel wlla f l-PC
+IS_SERVER = "VERCEL" in os.environ
+
+if not IS_SERVER:
+    # --- 7tt hna ga3 l-code dial Tkinter dialk ---
+    import tkinter as tk
+    root = tk.Tk()
+    root.title("Projet Touristique")
+    # ... hadchi khasso ykhdem ghir f l-PC dialk wlla dial l-oustada
+    root.mainloop()
+else:
+    # --- Hna shno y-tra f l-server (f l-internet) ---
+    # Python ghir ghadi y-sifet d-data l Express bla ma y-7al 7ta window
+    print("Khddam f sserver: Pomijam Tkinter")
