@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AJI ZORNA – Smart Tourism Morocco</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Curseur personnalisé -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ══════════════════════════════════════════════
+       FLOATING SIDEBAR MENU (comme dans l'image)
+       Boutons flottants à gauche : AI Concierge,
+       Book a Tour, Live Local Guide, Weather Info,
+       Travel Tips
+  ══════════════════════════════════════════════ -->
+  <div class="float-sidebar" id="floatSidebar">
+
+    <!-- Bouton toggle pour ouvrir/fermer -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Menu Services">
+      <span class="toggle-icon">☰</span>
+      <span class="toggle-label">Services</span>
+    </button>
+
+    <!-- Liste des items -->
+    <div class="sidebar-menu" id="sidebarMenu">
+
+      <button class="sidebar-item active-item" onclick="openPanel('concierge')">
+        <span class="si-icon">🤖</span>
+        <span class="si-label">AI Concierge</span>
+      </button>
+
+      <button class="sidebar-item" onclick="openPanel('booking')">
+        <span class="si-icon">📅</span>
+        <span class="si-label">Book a Tour</span>
+      </button>
+
+      <button class="sidebar-item" onclick="openPanel('guide')">
+        <span class="si-icon">🧭</span>
+        <span class="si-label">Live Local Guide</span>
+      </button>
+
+      <button class="sidebar-item" onclick="openPanel('weather')">
+        <span class="si-icon">🌤</span>
+        <span class="si-label">Weather Info</span>
+      </button>
+
+      <button class="sidebar-item" onclick="openPanel('tips')">
+        <span class="si-icon">💡</span>
+        <span class="si-label">Travel Tips</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PANELS LATÉRAUX (slide depuis la gauche)
+  ══════════════════════════════════════════════ -->
+
+  <!-- Backdrop -->
+  <div class="panel-backdrop" id="panelBackdrop" onclick="closePanel()"></div>
+
+  <!-- ── PANEL 1 : AI Concierge ── -->
+  <div class="side-panel" id="panel-concierge">
+    <div class="panel-header">
+      <span>🤖 AI Concierge</span>
+      <button onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p class="panel-intro">Votre assistant voyage intelligent disponible 24h/24 — posez toutes vos questions sur le Maroc !</p>
+      <div class="mini-chat" id="miniChatMessages">
+        <div class="mc-msg bot">
+          <div class="mc-bubble">Bonjour ! Je suis MITA AI 🇲🇦<br/>Comment puis-je vous aider ?</div>
+        </div>
+      </div>
+      <div class="mini-chat-sugg">
+        <button onclick="miniQuick('Meilleures destinations ?')">🗺 Destinations</button>
+        <button onclick="miniQuick('Budget pour le Maroc ?')">💰 Budget</button>
+        <button onclick="miniQuick('Sécurité au Maroc ?')">🛡 Sécurité</button>
+        <button onclick="miniQuick('Cuisine marocaine ?')">🍽 Food</button>
+      </div>
+      <div class="mini-chat-input">
+        <input type="text" id="miniChatInput" placeholder="Tapez votre question…" onkeypress="if(event.key==='Enter') miniSend()"/>
+        <button onclick="miniSend()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PANEL 2 : Book a Tour (Calendrier) ── -->
+  <div class="side-panel" id="panel-booking">
+    <div class="panel-header">
+      <span>📅 Book a Tour</span>
+      <button onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p class="panel-intro">Réservez votre aventure au Maroc en quelques clics. Choisissez une date et une destination !</p>
+
+      <!-- Sélection destination -->
+      <div class="booking-field">
+        <label>🗺 Destination</label>
+        <select id="bookDest">
+          <option value="">-- Choisir une destination --</option>
+          <option value="Marrakech">🌸 Marrakech</option>
+          <option value="Sahara">🏜 Sahara Desert</option>
+          <option value="Chefchaouen">💙 Chefchaouen</option>
+          <option value="Essaouira">🌊 Essaouira</option>
+          <option value="Fès">🕌 Fès</option>
+          <option value="Atlas">⛰ Atlas Mountains</option>
+        </select>
+      </div>
+
+      <!-- Type de tour -->
+      <div class="booking-field">
+        <label>🎯 Type de Tour</label>
+        <div class="tour-types">
+          <button class="tour-type-btn active" onclick="selectTourType(this,'Découverte')">🌍 Découverte</button>
+          <button class="tour-type-btn" onclick="selectTourType(this,'Aventure')">🥾 Aventure</button>
+          <button class="tour-type-btn" onclick="selectTourType(this,'Culture')">🏛 Culture</button>
+          <button class="tour-type-btn" onclick="selectTourType(this,'Gastronomie')">🍽 Gastronomie</button>
+        </div>
+      </div>
+
+      <!-- Nombre de personnes -->
+      <div class="booking-field">
+        <label>👥 Nombre de personnes</label>
+        <div class="people-counter">
+          <button onclick="changePeople(-1)">−</button>
+          <span id="peopleCount">2</span>
+          <button onclick="changePeople(1)">+</button>
+          <small>personnes</small>
+        </div>
+      </div>
+
+      <!-- CALENDRIER -->
+      <div class="booking-field">
+        <label>📅 Choisissez vos dates</label>
+        <div class="calendar-widget" id="calendarWidget">
+          <div class="cal-header">
+            <button onclick="calPrev()">‹</button>
+            <span id="calMonthYear"></span>
+            <button onclick="calNext()">›</button>
+          </div>
+          <div class="cal-days-header">
+            <span>Lu</span><span>Ma</span><span>Me</span><span>Je</span><span>Ve</span><span>Sa</span><span>Di</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="booking-dates" id="bookingDates">
+          <span id="dateFrom">📅 Départ : --</span>
+          <span id="dateTo">🔚 Retour : --</span>
+        </div>
+      </div>
+
+      <!-- Bouton réserver -->
+      <button class="btn-book-confirm" onclick="confirmBooking()">
+        ✅ Confirmer la Réservation
+      </button>
+      <div class="booking-msg" id="bookingMsg"></div>
+    </div>
+  </div>
+
+  <!-- ── PANEL 3 : Live Local Guide ── -->
+  <div class="side-panel" id="panel-guide">
+    <div class="panel-header">
+      <span>🧭 Live Local Guide</span>
+      <button onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p class="panel-intro">Connectez-vous avec nos guides locaux experts — disponibles maintenant !</p>
+
+      <!-- Guides disponibles -->
+      <div class="guides-list">
+
+        <div class="guide-card-mini">
+          <div class="guide-avatar">👨‍🦱</div>
+          <div class="guide-info">
+            <strong>Youssef El Mansouri</strong>
+            <span class="guide-city">📍 Marrakech</span>
+            <span class="guide-lang">🗣 FR · EN · AR</span>
+            <div class="guide-rating">⭐ 4.9 · 124 tours</div>
+          </div>
+          <span class="guide-status online">● En ligne</span>
+          <button class="btn-connect-guide" onclick="connectGuide('Youssef')">Contacter</button>
+        </div>
+
+        <div class="guide-card-mini">
+          <div class="guide-avatar">👩‍🦰</div>
+          <div class="guide-info">
+            <strong>Fatima Zahra</strong>
+            <span class="guide-city">📍 Fès</span>
+            <span class="guide-lang">🗣 FR · ES · AR</span>
+            <div class="guide-rating">⭐ 5.0 · 89 tours</div>
+          </div>
+          <span class="guide-status online">● En ligne</span>
+          <button class="btn-connect-guide" onclick="connectGuide('Fatima')">Contacter</button>
+        </div>
+
+        <div class="guide-card-mini">
+          <div class="guide-avatar">👨‍🦳</div>
+          <div class="guide-info">
+            <strong>Hassan Ait Brahim</strong>
+            <span class="guide-city">📍 Sahara / Atlas</span>
+            <span class="guide-lang">🗣 FR · EN · Tamazight</span>
+            <div class="guide-rating">⭐ 4.8 · 201 tours</div>
+          </div>
+          <span class="guide-status busy">● Occupé</span>
+          <button class="btn-connect-guide" onclick="connectGuide('Hassan')">Réserver</button>
+        </div>
+
+        <div class="guide-card-mini">
+          <div class="guide-avatar">👩</div>
+          <div class="guide-info">
+            <strong>Sara Benali</strong>
+            <span class="guide-city">📍 Chefchaouen</span>
+            <span class="guide-lang">🗣 FR · EN · AR</span>
+            <div class="guide-rating">⭐ 4.7 · 56 tours</div>
+          </div>
+          <span class="guide-status online">● En ligne</span>
+          <button class="btn-connect-guide" onclick="connectGuide('Sara')">Contacter</button>
+        </div>
+
+      </div>
+
+      <!-- Carte map placeholder -->
+      <div class="guide-map-placeholder">
+        <div class="map-pins">
+          <span style="left:25%;top:60%">📍 Marrakech</span>
+          <span style="left:55%;top:20%">📍 Fès</span>
+          <span style="left:70%;top:75%">📍 Sahara</span>
+          <span style="left:15%;top:30%">📍 Chefchaouen</span>
+        </div>
+        <p>🗺 Carte en temps réel — Guides disponibles</p>
+      </div>
+      <div class="guide-msg" id="guideMsg"></div>
+    </div>
+  </div>
+
+  <!-- ── PANEL 4 : Weather Info ── -->
+  <div class="side-panel" id="panel-weather">
+    <div class="panel-header">
+      <span>🌤 Weather Info</span>
+      <button onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p class="panel-intro">Conditions météo en temps réel dans les principales destinations marocaines.</p>
+
+      <!-- Sélecteur de ville -->
+      <div class="weather-city-tabs">
+        <button class="wc-tab active" onclick="showWeather(this,'marrakech')">Marrakech</button>
+        <button class="wc-tab" onclick="showWeather(this,'sahara')">Sahara</button>
+        <button class="wc-tab" onclick="showWeather(this,'chefchaouen')">Chefchaouen</button>
+        <button class="wc-tab" onclick="showWeather(this,'essaouira')">Essaouira</button>
+        <button class="wc-tab" onclick="showWeather(this,'fes')">Fès</button>
+      </div>
+
+      <!-- Carte météo principale -->
+      <div class="weather-card" id="weatherCard">
+        <!-- Rempli par JS -->
+      </div>
+
+      <!-- Prévisions 5 jours -->
+      <div class="forecast-title">📅 Prévisions 5 jours</div>
+      <div class="forecast-grid" id="forecastGrid">
+        <!-- Rempli par JS -->
+      </div>
+
+      <!-- Conseils météo -->
+      <div class="weather-tips" id="weatherTips"></div>
+    </div>
+  </div>
+
+  <!-- ── PANEL 5 : Travel Tips ── -->
+  <div class="side-panel" id="panel-tips">
+    <div class="panel-header">
+      <span>💡 Travel Tips</span>
+      <button onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p class="panel-intro">Conseils essentiels pour un voyage parfait au Maroc — de nos experts locaux.</p>
+
+      <div class="tips-categories">
+        <button class="tip-cat active" onclick="showTips(this,'essentiels')">⚡ Essentiels</button>
+        <button class="tip-cat" onclick="showTips(this,'culture')">🏛 Culture</button>
+        <button class="tip-cat" onclick="showTips(this,'budget')">💰 Budget</button>
+        <button class="tip-cat" onclick="showTips(this,'securite')">🛡 Sécurité</button>
+      </div>
+
+      <div class="tips-list" id="tipsList"></div>
+
+      <!-- Phrasebook darija -->
+      <div class="phrasebook">
+        <h4>🗣 Quelques mots en Darija</h4>
+        <div class="phrase-grid">
+          <div class="phrase-item"><span class="phrase-fr">Bonjour</span><span class="phrase-ar">Salam / Sbah lkhir</span></div>
+          <div class="phrase-item"><span class="phrase-fr">Merci</span><span class="phrase-ar">Shukran / Barakallah</span></div>
+          <div class="phrase-item"><span class="phrase-fr">Combien ?</span><span class="phrase-ar">Bchhal ?</span></div>
+          <div class="phrase-item"><span class="phrase-fr">Très bien</span><span class="phrase-ar">Mezyan bezaf</span></div>
+          <div class="phrase-item"><span class="phrase-fr">S'il vous plaît</span><span class="phrase-ar">Afak / Min fadlik</span></div>
+          <div class="phrase-item"><span class="phrase-fr">Au revoir</span><span class="phrase-ar">Bslama</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ NAVBAR ══════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="nav-logo">
+        <span class="logo-moon">☽</span>
+        <span>AJI ZORNA</span>
+        <span class="logo-sub">Morocco</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home"         class="nav-link">Accueil</a></li>
+        <li><a href="#destinations" class="nav-link">Destinations</a></li>
+        <li><a href="#mood"         class="nav-link">Humeur</a></li>
+        <li><a href="#guide"        class="nav-link">Guide</a></li>
+        <li><a href="#chatbot"      class="nav-link">Chat AI</a></li>
+      </ul>
+      <a href="#chatbot" class="btn-nav-cta">🤖 AI Planner</a>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════ HERO SECTION ══════════ -->
+  <section class="hero" id="home">
+    <div class="hero-slides" id="heroSlides">
+      <div class="hero-slide active" style="background-image:url('taqaMA.jpeg')"></div>
+      <div class="hero-slide" style="background-image:url('chefchMA.jpeg')"></div>
+      <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1553603227-2358aabe821e?w=1800&q=80')"></div>
+      <div class="hero-slide" style="background-image:url('tamaMA.jpeg')"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="hero-badge anim-up a1">✦ Smart Tourism Morocco ✦</div>
+      <h1 class="hero-title">
+        <span class="anim-up a2">Découvrez</span>
+        <em class="hero-accent anim-up a3">Votre</em>
+        <span class="anim-up a4">Journey</span>
+      </h1>
+      <p class="hero-subtitle anim-up a5">Explorez la magie du Maroc — déserts, médinas, côtes et cuisines authentiques.</p>
+      <div class="search-wrapper anim-up a6">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Rechercher destinations, activités…" oninput="liveSearch()"/>
+          <button class="search-btn" onclick="handleSearch()">Explorer</button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+      <div class="slide-dots" id="slideDots"></div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ STATS ══════════ -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-num" data-target="47">0</span><sup>+</sup>
+        <p>Destinations</p>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="12000">0</span><sup>+</sup>
+        <p>Voyageurs</p>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="98">0</span><sup>%</sup>
+        <p>Satisfaction</p>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-target="5">0</span><sup>★</sup>
+        <p>Note moyenne</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ DESTINATIONS ══════════ -->
+  <section class="destinations-section" id="destinations">
+    <div class="section-header">
+      <span class="section-tag">✦ Explorer</span>
+      <h2>Top Destinations</h2>
+      <p>Les joyaux incontournables du Royaume</p>
+    </div>
+    <div class="destinations-grid" id="destinationsGrid">
+
+      <article class="dest-card" data-mood="culture adventure food">
+        <div class="card-img-wrap">
+          <img src="marrakMA.jpeg" alt="Marrakech" loading="lazy"/>
+          <div class="card-overlay"></div>
+          <div class="card-tags"><span>Culture</span><span>Food</span></div>
+          <button class="card-fav" onclick="toggleFav(this)" aria-label="Favori">♡</button>
+        </div>
+        <div class="card-body">
+          <h3>Marrakech</h3>
+          <p>Médina vibrante &amp; Histoire profonde</p>
+          <div class="card-meta"><span>⭐ 4.9</span><span>📍 Centre</span><span>🌡 24°C</span></div>
+          <button class="btn-explore" onclick="openModal('marrakech')">Explorer →</button>
+        </div>
+      </article>
+
+      <article class="dest-card" data-mood="adventure relax">
+        <div class="card-img-wrap">
+          <img src="saharaMA.jpeg" alt="Sahara" loading="lazy"/>
+          <div class="card-overlay"></div>
+          <div class="card-tags"><span>Adventure</span><span>Relax</span></div>
+          <button class="card-fav" onclick="toggleFav(this)" aria-label="Favori">♡</button>
+        </div>
+        <div class="card-body">
+          <h3>Sahara Desert</h3>
+          <p>Nuits étoilées &amp; Magie du désert</p>
+          <div class="card-meta"><span>⭐ 5.0</span><span>📍 Sud-Est</span><span>🌡 32°C</span></div>
+          <button class="btn-explore" onclick="openModal('sahara')">Explorer →</button>
+        </div>
+      </article>
+
+      <article class="dest-card" data-mood="relax culture">
+        <div class="card-img-wrap">
+          <img src="https://images.unsplash.com/photo-1569383746724-6f1b882b8f46?w=800&q=80" alt="Chefchaouen" loading="lazy"/>
+          <div class="card-overlay"></div>
+          <div class="card-tags"><span>Relax</span><span>Culture</span></div>
+          <button class="card-fav" onclick="toggleFav(this)" aria-label="Favori">♡</button>
+        </div>
+        <div class="card-body">
+          <h3>Chefchaouen</h3>
+          <p>La Perle Bleue de l'Atlas</p>
+          <div class="card-meta"><span>⭐ 4.8</span><span>📍 Nord</span><span>🌡 18°C</span></div>
+          <button class="btn-explore" onclick="openModal('chefchaouen')">Explorer →</button>
+        </div>
+      </article>
+
+      <article class="dest-card" data-mood="relax adventure">
+        <div class="card-img-wrap">
+          <img src="essaMA.jpeg" alt="Essaouira" loading="lazy"/>
+          <div class="card-overlay"></div>
+          <div class="card-tags"><span>Relax</span><span>Adventure</span></div>
+          <button class="card-fav" onclick="toggleFav(this)" aria-label="Favori">♡</button>
+        </div>
+        <div class="card-body">
+          <h3>Essaouira</h3>
+          <p>Charme côtier &amp; Brise océane</p>
+          <div class="card-meta"><span>⭐ 4.7</span><span>📍 Atlantique</span><span>🌡 22°C</span></div>
+          <button class="btn-explore" onclick="openModal('essaouira')">Explorer →</button>
+        </div>
+      </article>
+
+      <article class="dest-card" data-mood="culture food">
+        <div class="card-img-wrap">
+          <img src="fesMA.jpeg" alt="Fès" loading="lazy"/>
+          <div class="card-overlay"></div>
+          <div class="card-tags"><span>Culture</span><span>Food</span></div>
+          <button class="card-fav" onclick="toggleFav(this)" aria-label="Favori">♡</button>
+        </div>
+        <div class="card-body">
+          <h3>Fès</h3>
+          <p>Capitale spirituelle &amp; Médina millénaire</p>
+          <div class="card-meta"><span>⭐ 4.8</span><span>📍 Nord-Est</span><span>🌡 20°C</span></div>
+          <button class="btn-explore" onclick="openModal('fes')">Explorer →</button>
+        </div>
+      </article>
+
+      <article class="dest-card" data-mood="adventure relax">
+        <div class="card-img-wrap">
+          <img src="attlasMA.jpeg" alt="Atlas" loading="lazy"/>
+          <div class="card-overlay"></div>
+          <div class="card-tags"><span>Adventure</span></div>
+          <button class="card-fav" onclick="toggleFav(this)" aria-label="Favori">♡</button>
+        </div>
+        <div class="card-body">
+          <h3>Atlas Mountains</h3>
+          <p>Sommets épiques &amp; Villages berbères</p>
+          <div class="card-meta"><span>⭐ 4.9</span><span>📍 Centre</span><span>🌡 12°C</span></div>
+          <button class="btn-explore" onclick="openModal('atlas')">Explorer →</button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ══════════ MOOD SYSTEM ══════════ -->
+  <section class="mood-section" id="mood">
+    <div class="mood-bg"></div>
+    <div class="section-header">
+      <span class="section-tag">✦ Personnalisé</span>
+      <h2>Your Mood, Your Adventure</h2>
+      <p>Choisissez votre humeur — on gère le reste</p>
+    </div>
+    <div class="mood-buttons">
+      <button class="mood-btn active" data-mood="all"       onclick="filterMood(this,'all')"><span>🌍</span>Tous</button>
+      <button class="mood-btn"        data-mood="adventure" onclick="filterMood(this,'adventure')"><span>🥾</span>Adventure</button>
+      <button class="mood-btn"        data-mood="relax"     onclick="filterMood(this,'relax')"><span>🌿</span>Relaxation</button>
+      <button class="mood-btn"        data-mood="culture"   onclick="filterMood(this,'culture')"><span>🏛</span>Culture</button>
+      <button class="mood-btn"        data-mood="food"      onclick="filterMood(this,'food')"><span>🍽</span>Food</button>
+    </div>
+    <div class="mood-result" id="moodResult"></div>
+  </section>
+
+  <!-- ══════════ PARALLAX GALLERY ══════════ -->
+  <section class="parallax-gallery">
+    <div class="pg-item" style="background-image:url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1200&q=80')">
+      <div class="pg-label">Riad Traditionnel</div>
+    </div>
+    <div class="pg-item" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80')">
+      <div class="pg-label">Atlas Mountains</div>
+    </div>
+    <div class="pg-item" style="background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80')">
+      <div class="pg-label">Cuisine Marocaine</div>
+    </div>
+  </section>
+
+  <!-- ══════════ SMART GUIDE ══════════ -->
+  <section class="guide-section" id="guide">
+    <div class="section-header">
+      <span class="section-tag">✦ Essentiel</span>
+      <h2>Moroccan Smart Guide</h2>
+      <p>Tout ce qu'il faut savoir avant de partir</p>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <div class="guide-icon">💡</div>
+        <h3>Travel Tips</h3>
+        <ul>
+          <li>Portez des vêtements couvrants dans les médinas</li>
+          <li>Négociez au souk — c'est une tradition</li>
+          <li>Apprenez quelques mots en darija</li>
+          <li>Meilleure saison : mars–mai &amp; sept–nov</li>
+        </ul>
+        <a href="#chatbot" class="guide-link">En savoir plus →</a>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">🛡</div>
+        <h3>Safety Alerts</h3>
+        <ul>
+          <li>Le Maroc est très sûr pour les touristes</li>
+          <li>Méfiez-vous des faux guides dans les médinas</li>
+          <li>Police 19 / SAMU 150 / Pompiers 15</li>
+          <li>Gardez une copie de votre passeport</li>
+        </ul>
+        <a href="#chatbot" class="guide-link">En savoir plus →</a>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">📍</div>
+        <h3>Local Insights</h3>
+        <ul>
+          <li>Visitez les souks tôt le matin</li>
+          <li>Le vendredi — certains commerces ferment</li>
+          <li>Prenez le train ONCF entre villes</li>
+          <li>Les riads offrent une expérience unique</li>
+        </ul>
+        <a href="#chatbot" class="guide-link">En savoir plus →</a>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">❤</div>
+        <h3>Health &amp; Wellness</h3>
+        <ul>
+          <li>Buvez uniquement de l'eau en bouteille</li>
+          <li>Appliquez la crème solaire chaque jour</li>
+          <li>Le hammam traditionnel est un must</li>
+          <li>Consultez un médecin pour le désert</li>
+        </ul>
+        <a href="#chatbot" class="guide-link">En savoir plus →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ TÉMOIGNAGES ══════════ -->
+  <section class="testimonials-section">
+    <div class="section-header">
+      <span class="section-tag">✦ Avis</span>
+      <h2>Ce que disent nos voyageurs</h2>
+    </div>
+    <div class="testi-carousel">
+      <div class="testi-track" id="testiTrack">
+        <div class="testi-card"><img src="https://i.pravatar.cc/60?img=1" alt="Sophie"/><p>"Le désert du Sahara était magique. Nuit sous les étoiles inoubliable !"</p><strong>Sophie M.</strong><div class="stars">⭐⭐⭐⭐⭐</div></div>
+        <div class="testi-card"><img src="https://i.pravatar.cc/60?img=3" alt="Carlos"/><p>"Chefchaouen m'a volé le cœur. Chaque ruelle est une peinture bleue."</p><strong>Carlos R.</strong><div class="stars">⭐⭐⭐⭐⭐</div></div>
+        <div class="testi-card"><img src="https://i.pravatar.cc/60?img=5" alt="Amira"/><p>"La cuisine marocaine est une explosion de saveurs absolument incroyables."</p><strong>Amira B.</strong><div class="stars">⭐⭐⭐⭐⭐</div></div>
+        <div class="testi-card"><img src="https://i.pravatar.cc/60?img=7" alt="Tom"/><p>"MITA nous a préparé l'itinéraire parfait pour notre lune de miel."</p><strong>Tom &amp; Léa</strong><div class="stars">⭐⭐⭐⭐⭐</div></div>
+        <div class="testi-card"><img src="https://i.pravatar.cc/60?img=9" alt="Fatima"/><p>"Les riads de Fès étaient époustouflants. Architecture et hospitalité."</p><strong>Fatima S.</strong><div class="stars">⭐⭐⭐⭐⭐</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CHATBOT ══════════ -->
+  <section class="chatbot-section" id="chatbot">
+    <div class="section-header">
+      <span class="section-tag">✦ IA</span>
+      <h2>Chat with AI Concierge</h2>
+      <p>Votre assistant voyage disponible 24h/24</p>
+    </div>
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-status">
+          <strong>MITA AI</strong>
+          <span><span class="online-dot"></span> En ligne</span>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">
+          <div class="msg-bubble">Salut ! Je suis votre assistant voyage MITA 🇲🇦<br/>Comment puis-je vous aider aujourd'hui ?</div>
+          <span class="msg-time">Maintenant</span>
+        </div>
+      </div>
+      <div class="chat-suggestions">
+        <button onclick="quickChat('Où aller au Maroc ?')">Où aller ?</button>
+        <button onclick="quickChat('Plan un voyage de 3 jours')">Voyage 3 jours</button>
+        <button onclick="quickChat('Nourriture locale')">Food locale</button>
+        <button onclick="quickChat('Info sécurité')">Sécurité</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Tapez votre message…" onkeypress="handleKey(event)"/>
+        <button class="chat-send" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+  <!-- ══════════════════════════════════════════════
+       SECTION CONTACT — FORMULAIRE COMPLET
+  ══════════════════════════════════════════════ -->
+  <section class="contact-section" id="contact">
+    <!-- Fond décoratif -->
+    <div class="contact-bg-deco"></div>
+
+    <div class="contact-wrapper">
+
+      <!-- Colonne gauche : infos -->
+      <div class="contact-info">
+        <span class="section-tag">✦ Nous Contacter ✦</span>
+        <h2>Planifiez Votre<br/><em>Voyage de Rêve</em></h2>
+        <p>Notre équipe d'experts est disponible pour créer votre itinéraire personnalisé au Maroc. Répondez à toutes vos questions sous 24h.</p>
+
+        <div class="contact-details">
+          <div class="contact-detail-item">
+            <div class="cdi-icon">📧</div>
+            <div><strong>Email</strong><span>contact@vivid-morocco.com</span></div>
+          </div>
+          <div class="contact-detail-item">
+            <div class="cdi-icon">📞</div>
+            <div><strong>Téléphone</strong><span>+212 5 22 00 00 00</span></div>
+          </div>
+          <div class="contact-detail-item">
+            <div class="cdi-icon">📍</div>
+            <div><strong>Adresse</strong><span>12 Rue Ibn Battouta, Marrakech, Maroc</span></div>
+          </div>
+          <div class="contact-detail-item">
+            <div class="cdi-icon">🕐</div>
+            <div><strong>Disponibilité</strong><span>Lun–Sam · 8h–20h (GMT+1)</span></div>
+          </div>
+        </div>
+
+        <!-- Réseaux sociaux -->
+        <div class="contact-socials">
+          <a href="https://www.instagram.com/ily4ssz2_?igsh=MXRqOWxraXU2NGgzbw==" class="cs-btn" aria-label="Instagram">
+            <span>📸</span> Instagram
+          </a>
+          <a href="#" class="cs-btn" aria-label="Facebook">
+            <span>👥</span> Facebook
+          </a>
+          <a href="https://whatsapp.com/"  class="cs-btn" aria-label="WhatsApp">
+            <span>💬</span> WhatsApp
+          </a>
+        </div>
+
+        <!-- Image déco -->
+        <div class="contact-img-deco">
+          <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80" alt="Riad Maroc"/>
+          <div class="contact-img-badge">
+            <span>🌟</span>
+            <strong>Réponse garantie</strong>
+            <small>sous 24h</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite : formulaire -->
+      <div class="contact-form-wrap">
+        <div class="contact-form-header">
+          <h3>Envoyez-nous un Message</h3>
+          <p>Remplissez le formulaire ci-dessous et nous vous répondrons rapidement</p>
+        </div>
+
+        <form class="contact-form" id="contactForm" onsubmit="submitContactForm(event)">
+
+          <!-- Ligne 1 : Nom + Prénom -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">Prénom <span class="required">*</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="text" id="firstName" name="firstName" placeholder="Votre prénom" required/>
+                <span class="input-check" id="check-firstName"></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Nom de famille <span class="required">*</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="text" id="lastName" name="lastName" placeholder="Votre nom" required/>
+                <span class="input-check" id="check-lastName"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ligne 2 : Email + Téléphone -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Adresse Email <span class="required">*</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="email" id="email" name="email" placeholder="vous@email.com" required/>
+                <span class="input-check" id="check-email"></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="phone">Numéro de Téléphone <span class="required">*</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="tel" id="phone" name="phone" placeholder="+33 6 00 00 00 00" required/>
+                <span class="input-check" id="check-phone"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ligne 3 : Localisation + Nationalité -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="location">Votre Pays / Ville <span class="required">*</span></label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="text" id="location" name="location" placeholder="Paris, France" required/>
+                <span class="input-check" id="check-location"></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="nationality">Nationalité</label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <select id="nationality" name="nationality">
+                  <option value="">-- Sélectionner --</option>
+                  <option>🇫🇷 Français(e)</option>
+                  <option>🇲🇦 Marocain(e)</option>
+                  <option>🇧🇪 Belge</option>
+                  <option>🇨🇭 Suisse</option>
+                  <option>🇩🇿 Algérien(ne)</option>
+                  <option>🇹🇳 Tunisien(ne)</option>
+                  <option>🇬🇧 Britannique</option>
+                  <option>🇩🇪 Allemand(e)</option>
+                  <option>🇪🇸 Espagnol(e)</option>
+                  <option>🇮🇹 Italien(ne)</option>
+                  <option>🇺🇸 Américain(e)</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ligne 4 : Destination + Nb personnes -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="destChoice">Destination souhaitée</label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <select id="destChoice" name="destChoice">
+                  <option value="">-- Toutes destinations --</option>
+                  <option>🌸 Marrakech</option>
+                  <option>🏜 Sahara Desert</option>
+                  <option>💙 Chefchaouen</option>
+                  <option>🌊 Essaouira</option>
+                  <option>🕌 Fès</option>
+                  <option>⛰ Atlas Mountains</option>
+                  <option>🏖 Agadir</option>
+                  <option>🎬 Ouarzazate</option>
+                  <option>Circuit complet Maroc</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="groupSize">Nombre de voyageurs</label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <select id="groupSize" name="groupSize">
+                  <option>1 personne (Solo)</option>
+                  <option selected>2 personnes (Couple)</option>
+                  <option>3–5 personnes (Famille)</option>
+                  <option>6–10 personnes (Groupe)</option>
+                  <option>11–20 personnes (Grand groupe)</option>
+                  <option>20+ personnes (Corporate)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ligne 5 : Dates -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="arrivalDate">Date d'arrivée souhaitée</label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="date" id="arrivalDate" name="arrivalDate"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="departureDate">Date de départ</label>
+              <div class="input-wrap">
+                <span class="input-icon"></span>
+                <input type="date" id="departureDate" name="departureDate"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Budget -->
+          <div class="form-group full-width">
+            <label>Budget par personne <span class="required">*</span></label>
+            <div class="budget-options">
+              <label class="budget-opt">
+                <input type="radio" name="budget" value="eco" required/>
+                <div class="budget-card">
+                  <span>💚</span>
+                  <strong>Économique</strong>
+                  <small>300–600 €</small>
+                </div>
+              </label>
+              <label class="budget-opt">
+                <input type="radio" name="budget" value="confort" required/>
+                <div class="budget-card">
+                  <span>💛</span>
+                  <strong>Confort</strong>
+                  <small>600–1 200 €</small>
+                </div>
+              </label>
+              <label class="budget-opt">
+                <input type="radio" name="budget" value="premium" required/>
+                <div class="budget-card">
+                  <span>🧡</span>
+                  <strong>Premium</strong>
+                  <small>1 200–2 500 €</small>
+                </div>
+              </label>
+              <label class="budget-opt">
+                <input type="radio" name="budget" value="luxe" required/>
+                <div class="budget-card">
+                  <span>💎</span>
+                  <strong>Luxe</strong>
+                  <small>2 500 € +</small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Services souhaités -->
+          <div class="form-group full-width">
+            <label>Services souhaités</label>
+            <div class="services-options">
+              <label class="service-opt"><input type="checkbox" name="services" value="transport"/><span>✈ Transport</span></label>
+              <label class="service-opt"><input type="checkbox" name="services" value="hotel"/><span>🏨 Hébergement</span></label>
+              <label class="service-opt"><input type="checkbox" name="services" value="guide"/><span>🧭 Guide local</span></label>
+              <label class="service-opt"><input type="checkbox" name="services" value="repas"/><span>🍽 Repas inclus</span></label>
+              <label class="service-opt"><input type="checkbox" name="services" value="activites"/><span>🎯 Activités</span></label>
+              <label class="service-opt"><input type="checkbox" name="services" value="photo"/><span>📸 Séance photo</span></label>
+            </div>
+          </div>
+
+          <!-- Sujet -->
+          <div class="form-group full-width">
+            <label for="subject">Objet de votre demande</label>
+            <div class="input-wrap">
+              <span class="input-icon"></span>
+              <input type="text" id="subject" name="subject" placeholder="Ex : Circuit 7 jours Marrakech + Sahara"/>
+            </div>
+          </div>
+
+          <!-- Message -->
+          <div class="form-group full-width">
+            <label for="message">Votre Message <span class="required">*</span></label>
+            <div class="textarea-wrap">
+              <span class="textarea-icon"></span>
+              <textarea id="message" name="message" rows="4" placeholder="Décrivez votre voyage de rêve, vos attentes, vos questions… Notre équipe vous répondra personnellement !" required></textarea>
+            </div>
+            <div class="char-count"><span id="charCount">0</span> / 500 caractères</div>
+          </div>
+
+          <!-- Comment nous avez-vous connu -->
+          <div class="form-group full-width">
+            <label for="source">Comment nous avez-vous connu ?</label>
+            <div class="input-wrap">
+              <span class="input-icon"> </span>
+              <select id="source" name="source">
+                <option value="">-- Sélectionner --</option>
+                <option>Google / Moteur de recherche</option>
+                <option>Instagram</option>
+                <option>Facebook</option>
+                <option>Recommandation d'un ami</option>
+                <option>Blog de voyage</option>
+                <option>YouTube</option>
+                <option>TikTok</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Consentement -->
+          <div class="form-group full-width">
+            <label class="consent-label">
+              <input type="checkbox" id="consent" required/>
+              <span>J'accepte les <a href="#" class="consent-link">conditions d'utilisation</a> et la <a href="#" class="consent-link">politique de confidentialité</a> de VIVID Morocco. <span class="required">*</span></span>
+            </label>
+          </div>
+
+          <!-- Bouton submit -->
+          <button type="submit" class="form-submit-btn" id="submitBtn">
+            <span class="submit-text">✉ Envoyer ma demande</span>
+            <span class="submit-loader" id="submitLoader"></span>
+          </button>
+
+        </form>
+
+        <!-- Message succès -->
+        <div class="form-success" id="formSuccess">
+          <div class="success-icon">✅</div>
+          <h3>Message envoyé avec succès !</h3>
+          <p>Merci <strong id="successName"></strong> ! Notre équipe vous répondra sous <strong>24h</strong> à l'adresse email fournie.</p>
+          <button onclick="resetForm()">Envoyer un autre message</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+  <!-- ══════════ NEWSLETTER ══════════ -->
+  <section class="newsletter-section">
+    <div class="newsletter-inner">
+      <h2>Stay Inspired ✉</h2>
+      <p>Recevez nos meilleures offres et inspirations voyage</p>
+      <div class="newsletter-form">
+        <input type="email" id="newsletterEmail" placeholder="Votre adresse email…"/>
+        <button onclick="subscribeNewsletter()">S'abonner →</button>
+      </div>
+      <div class="nl-msg" id="nlMsg"></div>
+    </div>
+  </section>
+
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">☽ AJI ZORNA Morocco</div>
+        <p>Smart Tourism Morocco.<br/>Votre voyage, notre passion.</p>
+        <div class="social-links">
+          <a href="https://www.facebook.com/" aria-label="Facebook">f</a>
+          <a href="https://www.instagram.com/" aria-label="Instagram">✦</a>
+          <a href="https://www.youtube.com/" aria-label="YouTube">▶</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>À propos</h4><ul><li><a href="#">Notre histoire</a></li><li><a href="#">Carrières</a></li><li><a href="#">Presse</a></li></ul></div>
+      <div class="footer-col"><h4>Destinations</h4><ul><li><a href="#">Marrakech</a></li><li><a href="#">Sahara</a></li><li><a href="#">Chefchaouen</a></li><li><a href="#">Essaouira</a></li></ul></div>
+      <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Centre d'aide</a></li><li><a href="#">Contact</a></li><li><a href="#">FAQ</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 AJI ZORNA – Smart Tourism Morocco. Tous droits réservés.</p>
+      <div><a href="#">Confidentialité</a> <a href="#">CGU</a></div>
+    </div>
+  </footer>
+
+  <!-- ══════════ MODAL ══════════ -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Back to top -->
+  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script src="scripths.js"></script>
+</body>
+</html>

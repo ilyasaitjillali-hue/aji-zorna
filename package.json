@@ -1,0 +1,22 @@
+{
+  "name": "projetvivi",
+  "version": "2.0.0",
+  "description": "MITA – Smart Tourism Morocco (SQLite + Admin Dashboard)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite --no-warnings server.js",
+    "dev": "node --experimental-sqlite --no-warnings --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.2",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-icons": "^5.6.0",
+    "sharp": "^0.35.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

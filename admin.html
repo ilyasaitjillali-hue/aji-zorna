@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AJI ZORNA Admin – Tableau de Bord</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0d0d0f;
+      --surface:  #16161a;
+      --card:     #1e1e24;
+      --border:   #2a2a34;
+      --gold:     #c9a84c;
+      --gold2:    #e8c97a;
+      --text:     #e8e8f0;
+      --muted:    #888899;
+      --danger:   #e05555;
+      --success:  #4caf82;
+      --info:     #5b9bd5;
+      --radius:   12px;
+    }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-logo {
+      padding: 0 24px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sidebar-logo span { font-size: 22px; font-weight: 700; color: var(--gold); }
+    .sidebar-logo small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 24px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .2s;
+      font-size: 14px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover, .nav-item.active {
+      color: var(--gold);
+      background: rgba(201,168,76,.07);
+      border-left-color: var(--gold);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-site {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      background: rgba(201,168,76,.15);
+      color: var(--gold);
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .btn-site:hover { background: rgba(201,168,76,.25); }
+
+    /* ── Main ── */
+    .main { flex: 1; padding: 32px; overflow-y: auto; }
+
+    /* ── Page header ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-header h1 { font-size: 24px; font-weight: 700; }
+    .page-header p  { color: var(--muted); font-size: 14px; margin-top: 3px; }
+
+    /* ── Stats strip ── */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .stat-card .val { font-size: 28px; font-weight: 700; color: var(--gold); }
+    .stat-card .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .toolbar input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .toolbar input:focus { border-color: var(--gold); }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-primary { background: var(--gold); color: #000; }
+    .btn-primary:hover { background: var(--gold2); }
+    .btn-danger  { background: rgba(224,85,85,.15); color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover  { background: rgba(224,85,85,.3); }
+    .btn-edit    { background: rgba(91,155,213,.15); color: var(--info); border: 1px solid var(--info); }
+    .btn-edit:hover    { background: rgba(91,155,213,.3); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface); }
+    th {
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    .tour-img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; }
+    .tour-name { font-weight: 600; }
+    .tour-city { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 2px 2px 0 0;
+    }
+    .badge-cat { background: rgba(201,168,76,.15); color: var(--gold); }
+    .actions { display: flex; gap: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px; }
+
+    /* ── Modal ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      width: 600px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal h2 { font-size: 20px; margin-bottom: 24px; color: var(--gold); }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none; border: none;
+      color: var(--muted); font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: var(--text); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .field input, .field textarea, .field select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .modal-footer { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+    /* ── Delete confirm ── */
+    .confirm-box { text-align: center; }
+    .confirm-box p { color: var(--muted); margin: 12px 0 24px; }
+    .confirm-box strong { color: var(--text); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s;
+      z-index: 9999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: var(--success); color: var(--success); }
+    #toast.error   { border-color: var(--danger);  color: var(--danger);  }
+
+    /* ── Section tabs ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Bookings / Contacts table ── */
+    .pill {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-pending  { background: rgba(201,168,76,.15); color: var(--gold); }
+    .pill-confirmed{ background: rgba(76,175,130,.15); color: var(--success); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>☽ MITA Admin</span>
+      <small>Tableau de bord v2.0</small>
+    </div>
+
+    <nav>
+      <div class="nav-item active" onclick="showSection('tours',this)">🗺 Destinations</div>
+      <div class="nav-item" onclick="showSection('bookings',this)">📅 Réservations</div>
+      <div class="nav-item" onclick="showSection('contacts',this)">✉ Messages</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="btn-site" href="/" target="_blank">← Voir le site</a>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ── Stats ── -->
+    <div class="stats-strip" id="statsStrip">
+      <div class="stat-card"><div class="val" id="s-dest">—</div><div class="lbl">Destinations</div></div>
+      <div class="stat-card"><div class="val" id="s-book">—</div><div class="lbl">Réservations</div></div>
+      <div class="stat-card"><div class="val" id="s-trav">—</div><div class="lbl">Voyageurs</div></div>
+      <div class="stat-card"><div class="val" id="s-rate">—</div><div class="lbl">Note moyenne</div></div>
+    </div>
+
+    <!-- ════════ SECTION : TOURS ════════ -->
+    <div class="section active" id="sec-tours">
+      <div class="page-header">
+        <div>
+          <h1>🗺 Destinations</h1>
+          <p>Gérez toutes les destinations depuis la base de données SQLite</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAdd()">+ Ajouter une destination</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchTours" placeholder="🔍 Rechercher une destination…" oninput="renderTable()"/>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Destination</th>
+              <th>Catégories</th>
+              <th>Note</th>
+              <th>Prix</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="toursBody">
+            <tr><td colspan="6" class="empty">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════════ SECTION : BOOKINGS ════════ -->
+    <div class="section" id="sec-bookings">
+      <div class="page-header">
+        <div>
+          <h1>📅 Réservations</h1>
+          <p>Toutes les réservations enregistrées dans la base de données</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Destination</th><th>Type</th>
+              <th>Personnes</th><th>Départ</th><th>Retour</th><th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsBody">
+            <tr><td colspan="7" class="empty">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════════ SECTION : CONTACTS ════════ -->
+    <div class="section" id="sec-contacts">
+      <div class="page-header">
+        <div>
+          <h1>✉ Messages de Contact</h1>
+          <p>Messages envoyés via le formulaire du site</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Nom</th><th>Email</th>
+              <th>Destination</th><th>Budget</th><th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="contactsBody">
+            <tr><td colspan="6" class="empty">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════ MODAL : Ajouter / Modifier ══════════ -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modalTitle">Ajouter une destination</h2>
+
+    <form id="tourForm" onsubmit="saveTour(event)">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Nom *</label>
+          <input type="text" id="f-name" placeholder="Marrakech" required/>
+        </div>
+        <div class="field">
+          <label>Ville / Région *</label>
+          <input type="text" id="f-city" placeholder="Marrakech-Safi" required/>
+        </div>
+
+        <div class="field">
+          <label>Note (0–5)</label>
+          <input type="number" id="f-rating" step="0.1" min="0" max="5" placeholder="4.9"/>
+        </div>
+        <div class="field">
+          <label>Prix</label>
+          <select id="f-price">
+            <option>Économique</option>
+            <option>Économique-Moyen</option>
+            <option selected>Moyen</option>
+            <option>Moyen-Haut</option>
+            <option>Haut de gamme</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Catégories (séparées par des virgules)</label>
+          <input type="text" id="f-category" placeholder="culture, food, adventure"/>
+        </div>
+
+        <div class="field full">
+          <label>Meilleure saison</label>
+          <input type="text" id="f-season" placeholder="Mars–Mai, Sept–Nov"/>
+        </div>
+
+        <div class="field full">
+          <label>Description</label>
+          <textarea id="f-desc" placeholder="Décrivez la destination…"></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Points forts (séparés par des virgules)</label>
+          <input type="text" id="f-highlights" placeholder="Djemaa el-Fna, Jardins Majorelle, Hammam"/>
+        </div>
+
+        <div class="field full">
+          <label>URL de l'image</label>
+          <input type="text" id="f-image" placeholder="https://images.unsplash.com/…"/>
+        </div>
+
+        <div class="field">
+          <label>Latitude</label>
+          <input type="number" id="f-lat" step="any" placeholder="31.6295"/>
+        </div>
+        <div class="field">
+          <label>Longitude</label>
+          <input type="number" id="f-lng" step="any" placeholder="-7.9811"/>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="background:var(--border);color:var(--text)" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">💾 Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════ MODAL : Confirmer suppression ══════════ -->
+<div class="overlay" id="deleteOverlay">
+  <div class="modal" style="max-width:400px">
+    <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    <div class="confirm-box">
+      <div style="font-size:48px">🗑</div>
+      <h2 style="color:var(--danger);margin-top:12px">Supprimer ?</h2>
+      <p>Êtes-vous sûr de vouloir supprimer <strong id="deleteName"></strong> ?<br/>Cette action est irréversible.</p>
+      <div style="display:flex;gap:12px;justify-content:center">
+        <button class="btn" style="background:var(--border);color:var(--text)" onclick="closeDeleteModal()">Annuler</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast notification ── -->
+<div id="toast"></div>
+
+<script>
+  // ════════════════════════════════════════════
+  //  STATE
+  // ════════════════════════════════════════════
+  let tours    = [];
+  let editId   = null;
+  let deleteId = null;
+
+  // ════════════════════════════════════════════
+  //  INIT
+  // ════════════════════════════════════════════
+  document.addEventListener('DOMContentLoaded', () => {
+    loadStats();
+    loadTours();
+  });
+
+  // ════════════════════════════════════════════
+  //  NAVIGATION
+  // ════════════════════════════════════════════
+  function showSection(name, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    el.classList.add('active');
+
+    if (name === 'bookings') loadBookings();
+    if (name === 'contacts') loadContacts();
+  }
+
+  // ════════════════════════════════════════════
+  //  STATS
+  // ════════════════════════════════════════════
+  async function loadStats() {
+    try {
+      const res  = await fetch('/stats');
+      const data = await res.json();
+      document.getElementById('s-dest').textContent = data.total_destinations;
+      document.getElementById('s-book').textContent = data.total_bookings;
+      document.getElementById('s-trav').textContent = (data.total_travelers || 0).toLocaleString();
+      document.getElementById('s-rate').textContent = data.average_rating + ' ★';
+    } catch {}
+  }
+
+  // ════════════════════════════════════════════
+  //  TOURS — Charger & Afficher
+  // ════════════════════════════════════════════
+  async function loadTours() {
+    try {
+      const res  = await fetch('/places');
+      const json = await res.json();
+      tours = json.data || [];
+      renderTable();
+    } catch (e) {
+      document.getElementById('toursBody').innerHTML =
+        `<tr><td colspan="6" class="empty">Erreur de chargement : ${e.message}</td></tr>`;
+    }
+  }
+
+  function renderTable() {
+    const q    = document.getElementById('searchTours').value.toLowerCase();
+    const rows = tours.filter(t =>
+      t.name.toLowerCase().includes(q) || t.city.toLowerCase().includes(q)
+    );
+    const tbody = document.getElementById('toursBody');
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune destination trouvée.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(t => `
+      <tr>
+        <td><img class="tour-img" src="${t.image || ''}" alt="${t.name}" onerror="this.src='https://images.unsplash.com/photo-1489493887464-892be6d1daae?w=100'"/></td>
+        <td>
+          <div class="tour-name">${t.name}</div>
+          <div class="tour-city">📍 ${t.city}</div>
+        </td>
+        <td>${(t.category || []).map(c => `<span class="badge badge-cat">${c}</span>`).join('')}</td>
+        <td>⭐ ${t.rating}</td>
+        <td>${t.price}</td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-edit btn-sm" onclick="openEdit(${t.id})">✏ Modifier</button>
+            <button class="btn btn-danger btn-sm" onclick="openDelete(${t.id}, '${t.name.replace(/'/g,"\\'")}')">🗑 Supprimer</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ════════════════════════════════════════════
+  //  TOURS — Formulaire Ajouter
+  // ════════════════════════════════════════════
+  function openAdd() {
+    editId = null;
+    document.getElementById('modalTitle').textContent = '➕ Ajouter une destination';
+    document.getElementById('saveBtn').textContent = '💾 Enregistrer';
+    document.getElementById('tourForm').reset();
+    document.getElementById('formOverlay').classList.add('open');
+  }
+
+  // ════════════════════════════════════════════
+  //  TOURS — Formulaire Modifier
+  // ════════════════════════════════════════════
+  function openEdit(id) {
+    const t = tours.find(x => x.id === id);
+    if (!t) return;
+    editId = id;
+    document.getElementById('modalTitle').textContent = '✏ Modifier la destination';
+    document.getElementById('saveBtn').textContent = '💾 Mettre à jour';
+
+    document.getElementById('f-name').value      = t.name;
+    document.getElementById('f-city').value      = t.city;
+    document.getElementById('f-rating').value    = t.rating;
+    document.getElementById('f-price').value     = t.price;
+    document.getElementById('f-category').value  = (t.category || []).join(', ');
+    document.getElementById('f-season').value    = t.best_season || '';
+    document.getElementById('f-desc').value      = t.description || '';
+    document.getElementById('f-highlights').value= (t.highlights || []).join(', ');
+    document.getElementById('f-image').value     = t.image || '';
+    document.getElementById('f-lat').value       = t.coords?.lat || '';
+    document.getElementById('f-lng').value       = t.coords?.lng || '';
+
+    document.getElementById('formOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('formOverlay').classList.remove('open');
+  }
+
+  // ════════════════════════════════════════════
+  //  TOURS — Enregistrer (POST ou PUT)
+  // ════════════════════════════════════════════
+  async function saveTour(e) {
+    e.preventDefault();
+
+    const payload = {
+      name:        document.getElementById('f-name').value.trim(),
+      city:        document.getElementById('f-city').value.trim(),
+      rating:      parseFloat(document.getElementById('f-rating').value) || 0,
+      price:       document.getElementById('f-price').value,
+      category:    document.getElementById('f-category').value.split(',').map(s => s.trim()).filter(Boolean),
+      best_season: document.getElementById('f-season').value.trim(),
+      description: document.getElementById('f-desc').value.trim(),
+      highlights:  document.getElementById('f-highlights').value.split(',').map(s => s.trim()).filter(Boolean),
+      image:       document.getElementById('f-image').value.trim(),
+      lat:         parseFloat(document.getElementById('f-lat').value) || 0,
+      lng:         parseFloat(document.getElementById('f-lng').value) || 0,
+    };
+
+    const url    = editId ? `/places/${editId}` : '/places';
+    const method = editId ? 'PUT' : 'POST';
+
+    try {
+      const res  = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Erreur serveur');
+
+      toast(editId ? '✅ Destination mise à jour !' : '✅ Destination ajoutée !', 'success');
+      closeModal();
+      await loadTours();
+      await loadStats();
+    } catch (err) {
+      toast('❌ ' + err.message, 'error');
+    }
+  }
+
+  // ════════════════════════════════════════════
+  //  TOURS — Supprimer
+  // ════════════════════════════════════════════
+  function openDelete(id, name) {
+    deleteId = id;
+    document.getElementById('deleteName').textContent = name;
+    document.getElementById('deleteOverlay').classList.add('open');
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('deleteOverlay').classList.remove('open');
+    deleteId = null;
+  }
+
+  async function confirmDelete() {
+    if (!deleteId) return;
+    try {
+      const res  = await fetch(`/places/${deleteId}`, { method: 'DELETE' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Erreur serveur');
+
+      toast('🗑 Destination supprimée.', 'success');
+      closeDeleteModal();
+      await loadTours();
+      await loadStats();
+    } catch (err) {
+      toast('❌ ' + err.message, 'error');
+    }
+  }
+
+  // ════════════════════════════════════════════
+  //  BOOKINGS
+  // ════════════════════════════════════════════
+  async function loadBookings() {
+    try {
+      const res  = await fetch('/bookings');
+      const json = await res.json();
+      const rows = json.data || [];
+      const tbody = document.getElementById('bookingsBody');
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">Aucune réservation pour le moment.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(b => `
+        <tr>
+          <td>#${b.id}</td>
+          <td>${b.destination}</td>
+          <td>${b.tour_type || '—'}</td>
+          <td>${b.people}</td>
+          <td>${b.date_from || '—'}</td>
+          <td>${b.date_to   || '—'}</td>
+          <td><span class="pill pill-${b.status}">${b.status}</span></td>
+        </tr>
+      `).join('');
+    } catch {}
+  }
+
+  // ════════════════════════════════════════════
+  //  CONTACTS
+  // ════════════════════════════════════════════
+  async function loadContacts() {
+    try {
+      const res  = await fetch('/contacts');
+      const json = await res.json();
+      const rows = json.data || [];
+      const tbody = document.getElementById('contactsBody');
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucun message reçu pour le moment.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(c => `
+        <tr>
+          <td>#${c.id}</td>
+          <td>${c.first_name} ${c.last_name}</td>
+          <td>${c.email}</td>
+          <td>${c.destination || '—'}</td>
+          <td>${c.budget || '—'}</td>
+          <td>${(c.created_at || '').slice(0,10)}</td>
+        </tr>
+      `).join('');
+    } catch {}
+  }
+
+  // ════════════════════════════════════════════
+  //  TOAST
+  // ════════════════════════════════════════════
+  function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `show ${type}`;
+    setTimeout(() => el.className = '', 3000);
+  }
+</script>
+</body>
+</html>
